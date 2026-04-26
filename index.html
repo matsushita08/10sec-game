@@ -4,8 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>10秒ピタリゲーム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cyan: #00f5ff;
+      --green: #39ff14;
+      --red: #ff2d55;
+      --purple: #bf5af2;
+    }
 
     body {
       min-height: 100vh;
@@ -13,120 +22,287 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #0a0a0a;
+      background: #050508;
       color: #fff;
-      font-family: 'Courier New', monospace;
+      font-family: 'Inter', sans-serif;
       user-select: none;
-    }
-
-    h1 {
-      font-size: 1.4rem;
-      letter-spacing: 0.2em;
-      color: #888;
-      margin-bottom: 2rem;
-      text-transform: uppercase;
-    }
-
-    #timer {
-      font-size: 7rem;
-      font-weight: bold;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      color: #fff;
-      transition: color 0.1s;
-      margin-bottom: 0.2rem;
-      min-width: 320px;
-      text-align: center;
-    }
-
-    #timer.running { color: #00e5ff; }
-    #timer.success { color: #00e676; }
-    #timer.fail    { color: #ff1744; }
-
-    #bar-wrap {
-      width: 320px;
-      height: 6px;
-      background: #222;
-      border-radius: 3px;
-      margin-bottom: 2.5rem;
       overflow: hidden;
     }
-    #bar {
-      height: 100%;
-      width: 0%;
-      background: #00e5ff;
-      border-radius: 3px;
-      transition: background 0.1s;
+
+    /* ── 背景グリッド ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
     }
 
-    #btn {
-      width: 200px;
-      height: 200px;
+    /* ── グロー orb ── */
+    .orb {
+      position: fixed;
       border-radius: 50%;
-      border: 4px solid #333;
-      background: #111;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 500px; height: 500px; background: #00f5ff; top: -150px; left: -150px; }
+    .orb2 { width: 400px; height: 400px; background: #bf5af2; bottom: -100px; right: -100px; animation-delay: -6s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0); }
+      to   { transform: translate(40px, 30px); }
+    }
+
+    /* ── カード ── */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 3rem 3.5rem 2.5rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 80px rgba(0,245,255,0.06), 0 40px 80px rgba(0,0,0,0.5);
+    }
+
+    /* ── タイトル ── */
+    h1 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      margin-bottom: 2.2rem;
+    }
+
+    /* ── リング SVG ── */
+    .ring-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin-bottom: 2rem;
+    }
+
+    svg.ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 6; }
+    .ring-fill {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 754;
+      stroke-dashoffset: 754;
+      transition: stroke 0.15s;
+      filter: drop-shadow(0 0 6px var(--cyan));
+    }
+
+    /* ── ボタン（リングの中） ── */
+    #btn {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 35% 35%, #1a1a2e, #05050a);
       color: #fff;
-      font-size: 1.1rem;
-      letter-spacing: 0.1em;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: box-shadow 0.2s, transform 0.1s, background 0.2s;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
       outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
-    #btn:hover { background: #1a1a1a; border-color: #555; }
-    #btn:active { transform: scale(0.95); }
-    #btn.running { border-color: #00e5ff; background: #001a20; }
 
-    #result {
-      margin-top: 2rem;
-      font-size: 1.1rem;
+    #btn:hover {
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.12), 0 0 30px rgba(0,245,255,0.15);
+      transform: scale(1.02);
+    }
+    #btn:active { transform: scale(0.96); }
+
+    #btn .btn-label {
+      font-size: 1rem;
+      letter-spacing: 0.25em;
+    }
+    #btn .btn-hint {
+      font-size: 0.6rem;
       letter-spacing: 0.1em;
-      color: #888;
-      min-height: 1.6em;
-      text-align: center;
+      color: rgba(255,255,255,0.25);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
     }
-    #result .score { font-size: 1.8rem; font-weight: bold; color: #fff; }
 
-    #best {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      color: #555;
-      letter-spacing: 0.05em;
+    #btn.running {
+      background: radial-gradient(circle at 35% 35%, #001a20, #05050a);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,245,255,0.3), 0 0 40px rgba(0,245,255,0.2);
     }
+
+    /* ── タイマー数字 ── */
+    #timer {
+      font-family: 'Space Mono', monospace;
+      font-size: 3.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      min-width: 240px;
+      transition: color 0.15s, text-shadow 0.15s;
+      margin-bottom: 0.5rem;
+    }
+    #timer.running {
+      color: var(--cyan);
+      text-shadow: 0 0 20px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.2);
+    }
+    #timer.success {
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(57,255,20,0.5), 0 0 60px rgba(57,255,20,0.2);
+    }
+    #timer.fail {
+      color: var(--red);
+      text-shadow: 0 0 20px rgba(255,45,85,0.5), 0 0 60px rgba(255,45,85,0.2);
+    }
+
+    /* ── 結果 ── */
+    #result {
+      min-height: 2.4rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    #result .rank {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    #result .diff {
+      font-family: 'Space Mono', monospace;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* ── ベストスコア ── */
+    #best {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.1em;
+      font-family: 'Space Mono', monospace;
+      min-height: 1.2em;
+    }
+    #best.new-record {
+      color: var(--purple);
+      text-shadow: 0 0 12px rgba(191,90,242,0.5);
+    }
+
+    /* ── 操作ヒント ── */
+    .hint {
+      position: fixed;
+      bottom: 2rem;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.12);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── パーティクル ── */
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: burst var(--dur) ease-out forwards;
+    }
+    @keyframes burst {
+      0%   { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* ── パルスアニメ（ボタン running 中） ── */
+    @keyframes pulse-ring {
+      0%   { opacity: 0.6; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+    #btn.running .btn-label { animation: pulse-ring 1.2s ease-in-out infinite; }
   </style>
 </head>
 <body>
-  <h1>10秒ピタリゲーム</h1>
-  <div id="timer">10.000</div>
-  <div id="bar-wrap"><div id="bar"></div></div>
-  <button id="btn">START</button>
-  <div id="result"></div>
-  <div id="best"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="card">
+    <h1>10秒ピタリゲーム</h1>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 260 260">
+        <circle class="ring-bg"   cx="130" cy="130" r="120"/>
+        <circle class="ring-fill" cx="130" cy="130" r="120" id="ringFill"/>
+      </svg>
+      <button id="btn">
+        <span class="btn-label">START</span>
+        <span class="btn-hint">SPACE / TAP</span>
+      </button>
+    </div>
+
+    <div id="timer">10.000</div>
+    <div id="result"></div>
+    <div id="best"></div>
+  </div>
+
+  <div class="hint">SPACE KEY OR TAP TO PLAY</div>
 
   <script>
     const timerEl  = document.getElementById('timer');
-    const barEl    = document.getElementById('bar');
+    const ringEl   = document.getElementById('ringFill');
     const btnEl    = document.getElementById('btn');
+    const btnLabel = btnEl.querySelector('.btn-label');
     const resultEl = document.getElementById('result');
     const bestEl   = document.getElementById('best');
 
-    const TARGET = 10000; // ms
+    const TARGET   = 10000;
+    const CIRCUMF  = 2 * Math.PI * 120; // ≈ 754
+
     let startTime = null;
     let rafId = null;
     let running = false;
     let best = parseFloat(localStorage.getItem('10sec_best') ?? 'Infinity');
 
-    if (isFinite(best)) bestEl.textContent = `ベスト誤差: ${best.toFixed(3)}s`;
+    if (isFinite(best)) bestEl.textContent = `BEST  ${best.toFixed(3)}s`;
 
-    function fmt(ms) {
-      const s = Math.min(ms, 99999) / 1000;
-      return s.toFixed(3);
+    function setRing(ratio, color) {
+      const offset = CIRCUMF * (1 - Math.min(ratio, 1));
+      ringEl.style.strokeDashoffset = offset;
+      ringEl.style.stroke = color;
+      ringEl.style.filter = `drop-shadow(0 0 6px ${color})`;
     }
 
     function tick() {
       const elapsed = Date.now() - startTime;
-      const display = Math.min(elapsed, TARGET * 2);
-      timerEl.textContent = fmt(display);
-      barEl.style.width = Math.min(display / TARGET * 100, 100) + '%';
+      const ratio = elapsed / TARGET;
+      timerEl.textContent = (Math.min(elapsed, TARGET * 2) / 1000).toFixed(3);
+      const color = ratio > 1 ? 'var(--red)' : 'var(--cyan)';
+      setRing(ratio, color);
       if (running) rafId = requestAnimationFrame(tick);
     }
 
@@ -134,10 +310,10 @@
       running = true;
       startTime = Date.now();
       timerEl.className = 'running';
-      barEl.style.background = '#00e5ff';
-      btnEl.textContent = 'STOP';
+      btnLabel.textContent = 'STOP';
       btnEl.className = 'running';
-      resultEl.textContent = '';
+      resultEl.innerHTML = '';
+      setRing(0, 'var(--cyan)');
       rafId = requestAnimationFrame(tick);
     }
 
@@ -145,45 +321,44 @@
       running = false;
       cancelAnimationFrame(rafId);
       const elapsed = Date.now() - startTime;
-      const diff = Math.abs(elapsed - TARGET) / 1000;
-      const stopped = elapsed / 1000;
-
-      timerEl.textContent = stopped.toFixed(3);
-      barEl.style.width = Math.min(elapsed / TARGET * 100, 100) + '%';
-      btnEl.textContent = 'RETRY';
+      const diff    = Math.abs(elapsed - TARGET) / 1000;
+      timerEl.textContent = (elapsed / 1000).toFixed(3);
+      btnLabel.textContent = 'RETRY';
       btnEl.className = '';
 
-      if (diff < 0.05) {
-        timerEl.className = 'success';
-        barEl.style.background = '#00e676';
-        resultEl.innerHTML = `<span class="score">神！</span>　誤差 ${diff.toFixed(3)}s`;
-      } else if (diff < 0.2) {
-        timerEl.className = 'success';
-        barEl.style.background = '#00e676';
-        resultEl.innerHTML = `<span class="score">すごい</span>　誤差 ${diff.toFixed(3)}s`;
-      } else {
-        timerEl.className = 'fail';
-        barEl.style.background = '#ff1744';
-        resultEl.innerHTML = `誤差 <span class="score">${diff.toFixed(3)}s</span>`;
-      }
+      let rank, color;
+      if      (diff < 0.05) { rank = '神';       color = 'var(--green)'; }
+      else if (diff < 0.15) { rank = 'すごい';   color = 'var(--green)'; }
+      else if (diff < 0.4 ) { rank = 'いい感じ'; color = 'var(--cyan)';  }
+      else                   { rank = 'もう一回'; color = 'var(--red)';   }
+
+      timerEl.className = (color === 'var(--red)') ? 'fail' : 'success';
+      setRing(elapsed / TARGET, color);
+
+      resultEl.innerHTML = `<span class="rank">${rank}</span><span class="diff">誤差 ${diff.toFixed(3)}s</span>`;
+
+      if (diff < 0.15) spawnParticles(color);
 
       if (diff < best) {
         best = diff;
         localStorage.setItem('10sec_best', best);
-        bestEl.textContent = `ベスト誤差: ${best.toFixed(3)}s 🎉`;
+        bestEl.textContent = `BEST  ${best.toFixed(3)}s  ★ NEW RECORD`;
+        bestEl.className = 'new-record';
       } else {
-        bestEl.textContent = `ベスト誤差: ${best.toFixed(3)}s`;
+        bestEl.textContent = `BEST  ${best.toFixed(3)}s`;
+        bestEl.className = '';
       }
     }
 
     function reset() {
       timerEl.textContent = '10.000';
       timerEl.className = '';
-      barEl.style.width = '0%';
-      barEl.style.background = '#00e5ff';
-      btnEl.textContent = 'START';
+      setRing(0, 'var(--cyan)');
+      btnLabel.textContent = 'START';
       btnEl.className = '';
-      resultEl.textContent = '';
+      resultEl.innerHTML = '';
+      bestEl.className = '';
+      if (isFinite(best)) bestEl.textContent = `BEST  ${best.toFixed(3)}s`;
     }
 
     btnEl.addEventListener('click', () => {
@@ -195,6 +370,32 @@
     document.addEventListener('keydown', e => {
       if (e.code === 'Space') { e.preventDefault(); btnEl.click(); }
     });
+
+    function spawnParticles(color) {
+      const cx = window.innerWidth  / 2;
+      const cy = window.innerHeight / 2;
+      const resolvedColor = color === 'var(--green)' ? '#39ff14'
+                          : color === 'var(--cyan)'  ? '#00f5ff' : '#ff2d55';
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        const angle = Math.random() * Math.PI * 2;
+        const dist  = 80 + Math.random() * 200;
+        const size  = 4 + Math.random() * 6;
+        const dur   = 0.6 + Math.random() * 0.6;
+        el.style.cssText = `
+          left:${cx}px; top:${cy}px;
+          width:${size}px; height:${size}px;
+          background:${resolvedColor};
+          box-shadow: 0 0 ${size*2}px ${resolvedColor};
+          --tx:${Math.cos(angle)*dist}px;
+          --ty:${Math.sin(angle)*dist}px;
+          --dur:${dur}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000);
+      }
+    }
   </script>
 </body>
 </html>
